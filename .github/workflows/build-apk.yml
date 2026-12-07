@@ -4,6 +4,28 @@ on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
+    inputs:
+      app_name:
+        description: 'Hangi uygulamayı derlemek istersin?'
+        required: true
+        default: 'SherlockFaceSearch'
+        type: string
+      target_device:
+        description: 'Hangi cihaz için istersin?'
+        required: true
+        default: 'Mobil'
+        type: choice
+        options:
+          - Mobil
+          - Emülatör
+      target_os:
+        description: 'Hangi işletim sistemi için derlemek istersin?'
+        required: true
+        default: 'Android'
+        type: choice
+        options:
+          - Android
+          - iOS
 
 jobs:
   build:
@@ -12,22 +34,48 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Prepare build parameters
+        run: |
+          RAW_NAME="${{ inputs.app_name || 'SherlockFaceSearch' }}"
+          SAFE_NAME=$(echo "$RAW_NAME" | tr -cd '[:alnum:]._-' )
+          if [ -z "$SAFE_NAME" ]; then SAFE_NAME="App"; fi
+          echo "APP_NAME=$RAW_NAME" >> "$GITHUB_ENV"
+          echo "SAFE_APP_NAME=$SAFE_NAME" >> "$GITHUB_ENV"
+          echo "TARGET_DEVICE=${{ inputs.target_device || 'Mobil' }}" >> "$GITHUB_ENV"
+          echo "TARGET_OS=${{ inputs.target_os || 'Android' }}" >> "$GITHUB_ENV"
+
       - name: Set up JDK 17
+        if: env.TARGET_OS == 'Android'
         uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
 
       - name: Setup Gradle
+        if: env.TARGET_OS == 'Android'
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
       - name: Build Debug APK
+        if: env.TARGET_OS == 'Android'
         run: gradle assembleDebug --no-daemon
 
+      - name: Rename APK output
+        if: env.TARGET_OS == 'Android'
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/${SAFE_APP_NAME}-${TARGET_DEVICE}-debug.apk"
+
       - name: Upload APK artifact
+        if: env.TARGET_OS == 'Android'
         uses: actions/upload-artifact@v4
         with:
-          name: SherlockFaceSearch-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: ${{ env.SAFE_APP_NAME }}-${{ env.TARGET_DEVICE }}-apk
+          path: dist/*.apk
+
+      - name: iOS build notice
+        if: env.TARGET_OS == 'iOS'
+        run: |
+          echo "### iOS Seçildi" >> "$GITHUB_STEP_SUMMARY"
+          echo "Bu depo Android (Gradle) projesi içerdiği için iOS (.ipa) derlemesi yapılamadı; iOS derlemesi için Xcode projesi ve macOS runner gerekir." >> "$GITHUB_STEP_SUMMARY"
