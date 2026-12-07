@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sherlock Face Search</string>
+    <string name="subtitle_text">Kamera veya galeriden yüz seç, kırp ve görsel arama başlat.</string>
+    <string name="btn_camera">Kamera</string>
+    <string name="btn_gallery">Galeri</string>
+    <string name="btn_search_face">Seçili Yüzü Ara</string>
+    <string name="btn_crop_only">Yüzü Kırp ve Kaydet</string>
+    <string name="status_idle">Başlamak için bir fotoğraf çek veya galeriden seç.</string>
+    <string name="status_detecting">Yüzler taranıyor…</string>
+    <string name="status_no_face">Fotoğrafta yüz algılanamadı. Yine de tüm görselle arama yapabilirsin.</string>
+    <string name="engine_label">Arama Motoru</string>
+    <string name="engine_google">Google Lens</string>
+    <string name="engine_yandex">Yandex Görsel</string>
+    <string name="engine_bing">Bing Görsel</string>
+    <string name="results_title">Görsel Arama Sonuçları</string>
+    <string name="camera_permission_denied">Kamera izni verilmedi.</string>
+    <string name="upload_hint">Açılan sayfada dosya seçme penceresi çıkarsa kırpılan yüz otomatik hazırlanır.</string>
+</resources>
